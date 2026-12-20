@@ -29,10 +29,10 @@ nav button:active,nav .held,dialog a{background:#75edcf;color:#101b36}
 .gas{left:auto;right:var(--edge);flex-direction:column}
 .tools{left:var(--edge);bottom:calc(var(--bottom) + clamp(54px,9vw,76px) + 8px)}
 .extras{right:var(--edge);top:18vh}
-.touch .photos,.extras{top:max(58px,14vh)}
+.touch .photos,.extras{top:max(82px,14vh)}
 @media(orientation:portrait){
- .touch .photos{top:max(60px,env(safe-area-inset-top))}
- .extras{top:calc(max(60px,env(safe-area-inset-top)) + 52px);left:var(--edge);right:auto}
+ .touch .photos{top:max(82px,env(safe-area-inset-top))}
+ .extras{top:calc(max(82px,env(safe-area-inset-top)) + 52px);left:var(--edge);right:auto}
 }
 @media(max-height:500px){main p{margin:4px}main button{margin:8px auto}h1{font-size:44px}}
 dialog{max-width:96vw;padding:12px;background:#101b36;color:white;border:1px solid #75edcf;border-radius:18px;text-align:center}
@@ -250,6 +250,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=8100A88FA0A28EBD');</script>
+load('plowit.wasm?v=3CB273118655591B');</script>
 </html>
 
