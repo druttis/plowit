@@ -79,8 +79,18 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <h1>PLOWIT</h1>
 <p>Röj grannarnas uppfarter och håll trafiken igång på en liten vinterplanet.</p>
 <button id="new" disabled>Laddar världen…</button>
+<button id="resume" class="minor" disabled>Fortsätt spela</button>
 <p class="keys guide">WASD kör · F snöslunga · Q byt sida · Mellanslag hoppa · E hem<br>Håll höger musknapp och dra för att rotera kameran.<br>M ljud · N nästa låt · 1 spelarfoto · 2 barnfoto</p>
 <p class="mobile guide">Styr till vänster och gasa eller backa till höger. Håll på spelvyn och dra för att rotera kameran.</p>
+</div>
+<div id="library" hidden>
+<h2>Fortsätt spela</h2>
+<p class="guide">Sparas på den här enheten var tionde sekund. Exportera en kopia för att flytta världen.</p>
+<div id="slots" style="max-height:38vh;overflow:auto"></div>
+<p id="notice" role="status"></p>
+<input hidden id="importFile" type="file" accept=".plowit">
+<button id="importSave" class="minor">Importera sparfil</button>
+<button id="closeLibrary">Tillbaka</button>
 </div>
 <form hidden>
 <h2>Ny värld</h2>
@@ -183,10 +193,83 @@ preview.onclose=()=>{
   photo.removeAttribute('src');
   document.querySelector('canvas').focus();
 };
+const library=document.querySelector('#library'), resumeButton=document.querySelector('#resume');
+const notice=document.querySelector('#notice'),fileInput=document.querySelector('#importFile');
+const prefix='plowit.world.1.';
+let pendingSave=null;
+function newSlot(){
+  let id=Date.now()>>>0;
+  try{while(localStorage.getItem(prefix+id)!==null)id=(id+1)>>>0;}catch{}
+  return id;
+}
+function saveTitle(b){
+  if(b.length<10+b[8]||new TextDecoder().decode(b.subarray(0,8))!=='PLOWIT01')throw Error();
+  return new TextDecoder().decode(b.subarray(9,9+b[8]));
+}
+function enterWorld(){
+  document.querySelector('main').remove();
+  controls.hidden=false;
+  surface.focus();
+}
+resumeButton.onclick=()=>{
+  intro.hidden=true;library.hidden=false;notice.textContent='';
+  const slots=document.querySelector('#slots');
+  slots.replaceChildren();
+  try{
+    for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().reverse()){
+      try{
+        const id=Number(key.slice(prefix.length));
+        const bytes=Uint8Array.from(atob(localStorage.getItem(key)),c=>c.charCodeAt(0));
+        const row=document.createElement('div'),play=document.createElement('button'),download=document.createElement('button');
+        row.className='row';play.style.flex='1';play.style.overflowWrap='anywhere';
+        play.textContent=saveTitle(bytes);
+        play.onclick=()=>{pendingSave={id,bytes}};
+        download.className='minor';download.textContent='Exportera';
+        download.onclick=()=>{
+          const a=document.createElement('a');
+          a.href=URL.createObjectURL(new Blob([bytes]));a.download=id+'.plowit';a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+        };
+        row.append(play,download);slots.append(row);
+      }catch{notice.textContent='En skadad sparfil hoppades över.'}
+    }
+    if(!slots.childElementCount&&!notice.textContent)notice.textContent='Inga sparade världar ännu.';
+  }catch{notice.textContent='Webbläsaren blockerar lokal lagring.'}
+};
+document.querySelector('#closeLibrary').onclick=()=>{library.hidden=true;back()};
+document.querySelector('#importSave').onclick=()=>fileInput.click();
+fileInput.onchange=async()=>{
+  const file=fileInput.files[0];fileInput.value='';
+  if(!file)return;
+  try{
+    if(file.size>4194304)throw Error();
+    const bytes=new Uint8Array(await file.arrayBuffer());saveTitle(bytes);
+    pendingSave={bytes,id:newSlot()};
+  }catch{notice.textContent='Kunde inte läsa sparfilen.'}
+};
 miniquad_add_plugin({register_plugin({env}){
+  env.plow_new_id=newSlot;
+  env.plow_save=(id,p,n)=>{
+    try{
+      const data=new Uint8Array(wasm_memory.buffer,p,n);
+      let raw='';
+      for(let i=0;i<n;i+=16384)raw+=String.fromCharCode(...data.subarray(i,i+16384));
+      localStorage.setItem(prefix+(id>>>0),btoa(raw));return 1;
+    }catch{return 0}
+  };
+  env.plow_read=p=>{
+    if(!pendingSave)return 0;
+    if(!p)return pendingSave.bytes.length;
+    new Uint8Array(wasm_memory.buffer,p,pendingSave.bytes.length).set(pendingSave.bytes);
+    return pendingSave.id;
+  };
+  env.plow_loaded=ok=>{
+    pendingSave=null;
+    if(ok){chosen={};enterWorld()}else notice.textContent='Skadad eller inkompatibel sparfil.';
+  };
   env.plow_mode=(id,cash,minutes,rate,limit)=>{
     modes[id]={cash,minutes,rate,limit};
-    if(id===2){startButton.textContent='Nytt spel';startButton.disabled=false}
+    if(id===2){startButton.textContent='Nytt spel';startButton.disabled=false;resumeButton.disabled=false}
   };
   env.plow_world=key=>!chosen?-1:key===-1?chosen.mode:key===-2?chosen.seed:chosen.name[key]||0;
   env.plow_drag=axis=>{
@@ -241,12 +324,11 @@ startButton.onclick=()=>{
 form.onsubmit=e=>{
   e.preventDefault();
   chosen={mode:Number(form.elements.mode.value),seed:Number(seedInput.value),name:Array.from(document.querySelector('#world').value,c=>c.codePointAt(0))};
-  document.querySelector('main').remove();
-  controls.hidden=false;
-  surface.focus();
+  enterWorld();
 };
 window.addEventListener('keydown',e=>{
   if(chosen)return;
+  if(!library.hidden){if(e.key==='Escape')document.querySelector('#closeLibrary').click();return;}
   if(e.key==='Escape'&&!form.hidden)back();
   if(!form.hidden && e.target.type==='radio'){
     if(e.key==='Enter'){e.preventDefault();form.requestSubmit()}
@@ -257,9 +339,9 @@ window.addEventListener('keydown',e=>{
       next.checked=true;next.focus();describe();
     }
   }
-  if(e.key==='Enter'&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
+  if(e.key==='Enter'&&e.target!==resumeButton&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=CE95B1FA42BC0414');</script>
+load('plowit.wasm?v=7C5AA72DA611150D');</script>
 </html>
 
