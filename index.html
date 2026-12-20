@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
@@ -84,66 +84,66 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 </style>
 <main><section class="panel">
 <div id="intro">
-<div class="kicker">SNÖSLANTEN &nbsp; / &nbsp; RC</div>
+<div class="kicker">SNOWFALL &nbsp; / &nbsp; RC</div>
 <h1>PLOWIT</h1>
-<p>Röj grannarnas uppfarter och håll trafiken igång på en liten vinterplanet.</p>
-<button id="new" disabled>Laddar världen…</button>
-<button id="resume" class="minor" disabled>Fortsätt spela</button>
-<button id="options" class="minor">Monstersamling och inställningar</button>
-<p class="keys guide">G hjälp · WASD kör · F snöslunga · Q byt sida · Mellanslag använd · Tab mål · E hem<br>Håll höger musknapp och dra för att rotera kameran.<br>M ljud · N nästa låt · 1 spelarfoto · 2 barnfoto</p>
-<p class="mobile guide">Styr till vänster och gasa eller backa till höger. Håll på spelvyn och dra för att rotera kameran.</p>
+<p>Clear your neighbors’ driveways and keep traffic moving on a tiny winter planet.</p>
+<button id="new" disabled>Loading world…</button>
+<button id="resume" class="minor" disabled>Continue</button>
+<button id="options" class="minor">Monster collection and settings</button>
+<p class="keys guide">G Help · WASD Drive · F Blower · Q Switch sides · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>M Mute radio · N Next track · 1 Player photo · 2 Dinken photo</p>
+<p class="mobile guide">Steer on the left. Drive forward or reverse on the right. Touch and hold the game view, then drag to rotate the camera.</p>
 </div>
 <div id="album" hidden>
-<h2>Monstersamling</h2>
+<h2>Monster collection</h2>
 <p id="badges"></p>
-<p class="guide">Rädda monster för att låsa upp lack i alla dina världar på den här enheten. G eller Hjälp låter Fluff samla snö.</p>
-<h2>Inställningar</h2>
+<p class="guide">Rescue monsters to unlock paint colors in every world on this device. Press G or tap Help to ask Fluff to gather snow.</p>
+<h2>Settings</h2>
 <button class="minor" id="sound"></button>
 <button class="minor" id="paint"></button>
-<button id="albumBack">Tillbaka</button>
+<button id="albumBack">Back</button>
 </div>
 <div id="library" hidden>
-<h2>Fortsätt spela</h2>
-<p class="guide">Sparas på den här enheten var tionde sekund. Exportera en kopia för att flytta världen.</p>
+<h2>Continue</h2>
+<p class="guide">Your world saves on this device every ten seconds. Export a copy to play on another device.</p>
 <div id="slots" style="max-height:38vh;overflow:auto"></div>
 <p id="notice" role="status"></p>
 <input hidden id="importFile" type="file" accept=".plowit">
-<button id="importSave" class="minor">Importera sparfil</button>
-<button id="closeLibrary">Tillbaka</button>
+<button id="importSave" class="minor">Import save</button>
+<button id="closeLibrary">Back</button>
 </div>
 <form hidden>
-<h2>Ny värld</h2>
-<div class="choices" role="radiogroup" aria-label="Spelläge">
+<h2>New world</h2>
+<div class="choices" role="radiogroup" aria-label="Game mode">
 <label><input type="radio" name="mode" value="0"><span>Cozy</span></label>
 <label><input type="radio" name="mode" value="1" checked><span>Survival</span></label>
-<label><input type="radio" name="mode" value="2"><span>Kaos</span></label>
+<label><input type="radio" name="mode" value="2"><span>Chaos</span></label>
 </div>
 <div aria-live="polite"><p id="details"></p><p id="planned"></p></div>
 <div class="fields">
-<label>Världsnamn<input id="world" placeholder="Snöslanten" maxlength="20" autocomplete="off"></label>
-<label>Kartfrö<div class="row"><input id="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" required title="Ange 1–9 siffror"><button id="random" type="button" class="minor">Slumpa</button></div></label>
+<label>World name<input id="world" placeholder="Snowfall" maxlength="20" autocomplete="off"></label>
+<label>Map seed<div class="row"><input id="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" required title="Enter 1–9 digits"><button id="random" type="button" class="minor">Randomize</button></div></label>
 </div>
-<button type="submit">Starta världen</button>
-<button type="button" id="back">Tillbaka</button>
+<button type="submit">Start game</button>
+<button type="button" id="back">Back</button>
 </form>
-</section></main><nav hidden aria-label="Spelkontroller">
+</section></main><nav hidden aria-label="Game controls">
   <div class="photos">
-    <button data-tap="2048">Foto · Spelare<span class="keys"> 1</span></button>
-    <button data-tap="4096">Foto · Barn<span class="keys"> 2</span></button>
-    <button class="keys" data-tap="16">Hem · E</button>
+    <button data-tap="2048">Photo · Player<span class="keys"> 1</span></button>
+    <button data-tap="4096">Photo · Dinken<span class="keys"> 2</span></button>
+    <button class="keys" data-tap="16">Home · E</button>
   </div>
-  <div class="mobile drive"><button data-hold="4" aria-label="Vänster">◀</button><button data-hold="8" aria-label="Höger">▶</button></div>
-  <div class="mobile drive gas"><button data-hold="1" aria-label="Framåt">▲</button><button data-hold="2" aria-label="Backa">▼</button></div>
-  <div class="mobile tools"><button data-tap="256">Slunga</button><button data-tap="64">Byt sida</button><button data-tap="128">Använd</button><button data-tap="32768">Hjälp</button><button hidden data-tap="16384">Värme</button></div>
-  <div class="mobile extras"><button data-tap="16">Hem/ut</button><button data-tap="512">Ljud</button><button data-tap="1024">Nästa</button><button data-tap="65536">Mål</button><button data-tap="32">Igen</button></div>
-<button hidden id="readSign">Läs skylt</button></nav>
-<dialog><img alt="Förhandsvisning av foto"><a>Spara PNG</a> <button>Stäng</button></dialog>
+  <div class="mobile drive"><button data-hold="4" aria-label="Left">◀</button><button data-hold="8" aria-label="Right">▶</button></div>
+  <div class="mobile drive gas"><button data-hold="1" aria-label="Forward">▲</button><button data-hold="2" aria-label="Reverse">▼</button></div>
+  <div class="mobile tools"><button data-tap="256">Blower</button><button data-tap="64">Side</button><button data-tap="128">Use</button><button data-tap="32768">Help</button><button hidden data-tap="16384">Heat</button></div>
+  <div class="mobile extras"><button data-tap="16">Home/Exit</button><button data-tap="512">Radio</button><button data-tap="1024">Next</button><button data-tap="65536">Target</button><button data-tap="32">Retry</button></div>
+<button hidden id="readSign">Read sign</button></nav>
+<dialog><img alt="Photo preview"><a>Save PNG</a> <button>Close</button></dialog>
 <dialog id="signInfo" aria-labelledby="signName">
 <h2 id="signName"></h2>
 <p id="signText"></p>
 <code id="signUrl"></code>
-<button autofocus id="leaveSign">Tillbaka till spelet</button>
-<a hidden id="visitSign" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Öppna spelet i ny flik</a>
+<button autofocus id="leaveSign">Back to game</button>
+<a hidden id="visitSign" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open game in new tab</a>
 </dialog>
 <script src="mq_js_bundle.js"></script>
 <script>
@@ -158,8 +158,8 @@ window.addEventListener('touchstart',useTouch,{once:true,passive:true});
 // Only bundled artwork and reviewed destinations. Nothing is fetched for a sign.
 const signs=[
  null,
- {art:'IS',kind:'Fiktiv reklam',sender:'Isboden',text:'Prova polarglass! Ett påhittat erbjudande i Plowit.'},
- {art:'Snöslanten',kind:'REKLAM',sender:'Snöslanten · ioeb',text:'Skotta på Tallstigen och bygg din egen snöröjningsfirma. Fråga en vuxen innan du lämnar Plowit.',url:'https://ioeb.github.io/Snoslanten/'}
+ {art:'ICE',kind:'Fictional ad',sender:'Ice Shack',text:'Try polar ice cream! This offer only exists in Plowit.'},
+ {art:'Snöslanten',kind:'AD',sender:'Snöslanten · ioeb',text:'Clear snow on Tallstigen and build your own snow removal business. Ask an adult before leaving Plowit.',url:'https://ioeb.github.io/Snoslanten/'}
 ];
 const readSign=document.querySelector('#readSign'),signInfo=document.querySelector('#signInfo'),visitSign=document.querySelector('#visitSign');
 let nearbySign=0,linkDelay;
@@ -170,7 +170,7 @@ function signStatus(id){
     if(next!==nearbySign){
       nearbySign=next;
       readSign.hidden=!next;
-      if(next)readSign.textContent=next===2?'Reklam · Snöslanten':'Läs skylt · IS';
+      if(next)readSign.textContent=next===2?'Ad · Snöslanten':'Read sign · Ice Shack';
     }
   }
   return (online?1:0)|(signInfo.open?2:0);
@@ -181,7 +181,7 @@ readSign.onclick=()=>{
   reset();
   document.querySelector('#signName').textContent=entry.kind+' · '+entry.sender;
   document.querySelector('#signText').textContent=entry.text;
-  document.querySelector('#signUrl').textContent=entry.url||'Ingen extern länk';
+  document.querySelector('#signUrl').textContent=entry.url||'No external link';
   visitSign.hidden=!entry.url;
   visitSign.style.visibility="hidden";
   visitSign.removeAttribute('href');
@@ -190,7 +190,7 @@ readSign.onclick=()=>{
   clearTimeout(linkDelay);
   if(entry.url)linkDelay=setTimeout(()=>{
     if(signInfo.open&&signs[nearbySign]===entry&&navigator.onLine){
-      visitSign.href=entry.url;visitSign.style.visibility="visible";visitSign.textContent='Öppna i ny flik · Mellanslag';
+      visitSign.href=entry.url;visitSign.style.visibility="visible";visitSign.textContent='Open in new tab · Space';
     }
   },700);
 };
@@ -285,9 +285,9 @@ function profile(value){
 }
 function showAlbum(){
  intro.hidden=true;album.hidden=false;
- document.querySelector('#badges').textContent=['Fluff · Mint','Rim · Isblå','Blixt · Violett'].map((name,i)=>((profileBits&(1<<i))?'✓ ':'○ ')+name).join('   /   ');
- sound.textContent='Radio vid start · '+(profileBits&8?'Av':'På');
- paint.textContent='Lack · '+(profileBits&16?'Original':'Senast upplåsta färg');
+ document.querySelector('#badges').textContent=['Fluff · Mint','Rim · Ice blue','Blixt · Violet'].map((name,i)=>((profileBits&(1<<i))?'✓ ':'○ ')+name).join('   /   ');
+ sound.textContent='Radio at startup · '+(profileBits&8?'Off':'On');
+ paint.textContent='Paint · '+(profileBits&16?'Original':'Latest unlock');
 }
 document.querySelector('#options').onclick=showAlbum;
 sound.onclick=()=>{profile(profileBits^8);showAlbum()};
@@ -322,17 +322,17 @@ resumeButton.onclick=()=>{
         row.className='row';play.style.flex='1';play.style.overflowWrap='anywhere';
         play.textContent=saveTitle(bytes);
         play.onclick=()=>{pendingSave={id,bytes}};
-        download.className='minor';download.textContent='Exportera';
+        download.className='minor';download.textContent='Export';
         download.onclick=()=>{
           const a=document.createElement('a');
           a.href=URL.createObjectURL(new Blob([bytes]));a.download=id+'.plowit';a.click();
           setTimeout(()=>URL.revokeObjectURL(a.href),5000);
         };
         row.append(play,download);slots.append(row);
-      }catch{notice.textContent='En skadad sparfil hoppades över.'}
+      }catch{notice.textContent='Skipped a damaged save.'}
     }
-    if(!slots.childElementCount&&!notice.textContent)notice.textContent='Inga sparade världar ännu.';
-  }catch{notice.textContent='Webbläsaren blockerar lokal lagring.'}
+    if(!slots.childElementCount&&!notice.textContent)notice.textContent='No saved worlds yet.';
+  }catch{notice.textContent='Your browser is blocking local storage.'}
 };
 document.querySelector('#closeLibrary').onclick=()=>{library.hidden=true;back()};
 document.querySelector('#importSave').onclick=()=>fileInput.click();
@@ -343,7 +343,7 @@ fileInput.onchange=async()=>{
     if(file.size>4194304)throw Error();
     const bytes=new Uint8Array(await file.arrayBuffer());saveTitle(bytes);
     pendingSave={bytes,id:newSlot()};
-  }catch{notice.textContent='Kunde inte läsa sparfilen.'}
+  }catch{notice.textContent='Could not read the save file.'}
 };
 miniquad_add_plugin({register_plugin({env}){
   env.plow_intro=active=>{reset();controls.hidden=!!active;};
@@ -366,11 +366,11 @@ miniquad_add_plugin({register_plugin({env}){
   };
   env.plow_loaded=ok=>{
     pendingSave=null;
-    if(ok){chosen={};enterWorld()}else notice.textContent='Skadad eller inkompatibel sparfil.';
+    if(ok){chosen={};enterWorld()}else notice.textContent='Damaged or incompatible save file.';
   };
   env.plow_mode=(id,cash,minutes,rate,limit)=>{
     modes[id]={cash,minutes,rate,limit};
-    if(id===2){startButton.textContent='Nytt spel';startButton.disabled=false;resumeButton.disabled=false}
+    if(id===2){startButton.textContent='New game';startButton.disabled=false;resumeButton.disabled=false}
   };
   env.plow_world=key=>!chosen?-1:key===-1?chosen.mode:key===-2?chosen.seed:chosen.name[key]||0;
   env.plow_drag=axis=>{
@@ -396,7 +396,7 @@ miniquad_add_plugin({register_plugin({env}){
       if(!blob)return;
       if(photo.src)URL.revokeObjectURL(photo.src);
       save.href=photo.src=URL.createObjectURL(blob);
-      save.download='plowit-'+(child?'barn':'spelare')+'-'+Date.now()+'.png';
+      save.download='plowit-'+(child?'dinken':'player')+'-'+Date.now()+'.png';
       if(!preview.open)preview.showModal();
     },'image/png');
   };
@@ -408,8 +408,8 @@ let chosen=null;
 function rollSeed(){seedInput.value=String(1+Math.floor(Math.random()*999999999))}
 function describe(){
   const m=modes[form.elements.mode.value];
-  document.querySelector('#details').textContent=m.cash+' kr från start · '+m.minutes+' min per dygn';
-  document.querySelector('#planned').textContent=['Fri energi · ingen förlust','Kris under 25 % · 90 s att rädda staden','Tre monster från start · kris under 32 % i 45 s'][form.elements.mode.value]+' · max '+m.limit+' monster';
+  document.querySelector('#details').textContent=m.cash+' kr to start · '+m.minutes+' min per day';
+  document.querySelector('#planned').textContent=['Unlimited energy · No game over','Crisis below 25% · 90 s to save the town','Start with three monsters · 45 s to recover below 32%'][form.elements.mode.value]+' · Up to '+m.limit+(m.limit===1?' monster':' monsters');
 }
 function back(){form.hidden=true;intro.hidden=false;startButton.focus()}
 document.querySelector('#back').onclick=back;
@@ -444,6 +444,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.target.closest('button')&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=3AC5A097E5997703');</script>
+load('plowit.wasm?v=EE1F341572D91ACF');</script>
 </html>
 
