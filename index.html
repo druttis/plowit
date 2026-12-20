@@ -29,15 +29,20 @@ nav button:active,nav .held,dialog a{background:#75edcf;color:#101b36}
 .gas{left:auto;right:var(--edge);flex-direction:column}
 .tools{left:var(--edge);bottom:calc(var(--bottom) + clamp(54px,9vw,76px) + 8px)}
 .extras{right:var(--edge);top:18vh}
-.touch .photos,.extras{top:max(82px,14vh)}
+.touch .photos,.extras{top:max(106px,14vh)}
 @media(orientation:portrait){
- .touch .photos{top:max(82px,env(safe-area-inset-top))}
- .extras{top:calc(max(82px,env(safe-area-inset-top)) + 52px);left:var(--edge);right:auto}
+ .touch .photos{top:max(106px,env(safe-area-inset-top))}
+ .extras{top:calc(max(106px,env(safe-area-inset-top)) + 52px);left:var(--edge);right:auto}
 }
 @media(max-height:500px){main p{margin:4px}main button{margin:8px auto}h1{font-size:44px}}
 dialog{max-width:96vw;padding:12px;background:#101b36;color:white;border:1px solid #75edcf;border-radius:18px;text-align:center}
 dialog::backdrop{background:#060d20d9}
 dialog img{display:block;max-width:88vw;max-height:68dvh;margin:0 auto 12px;border-radius:8px}
+body.garage nav div:not(.photos){display:none}
+body.garage .photos{top:8px;left:8px}
+body.garage .photos .keys{display:none}
+body.garage .photos button{font-size:12px;padding:5px}
+@media(max-width:540px){.touch .tools{gap:3px}.touch .tools button{padding:4px 6px;font-size:12px}}
 </style>
 <canvas id="glcanvas" tabindex="0"></canvas>
 <style>
@@ -100,7 +105,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
   </div>
   <div class="mobile drive"><button data-hold="4" aria-label="Vänster">◀</button><button data-hold="8" aria-label="Höger">▶</button></div>
   <div class="mobile drive gas"><button data-hold="1" aria-label="Framåt">▲</button><button data-hold="2" aria-label="Backa">▼</button></div>
-  <div class="mobile tools"><button data-tap="256">Slunga</button><button data-tap="64">Byt sida</button><button data-tap="128">Hopp</button></div>
+  <div class="mobile tools"><button data-tap="256">Slunga</button><button data-tap="64">Byt sida</button><button data-tap="128">Hopp</button><button hidden data-tap="16384">Värme</button></div>
   <div class="mobile extras"><button data-tap="16">Hem/ut</button><button data-tap="512">Ljud</button><button data-tap="1024">Nästa</button><button data-tap="32">Igen</button></div>
 </nav>
 <dialog><img alt="Förhandsvisning av foto"><a>Spara PNG</a> <button>Stäng</button></dialog>
@@ -190,6 +195,11 @@ miniquad_add_plugin({register_plugin({env}){
     drag[axis]=0;
     return value;
   };
+  env.plow_garage=(inside,installed)=>{
+    reset();
+    document.body.classList.toggle('garage',!!inside);
+    document.querySelector('[data-tap="16384"]').hidden=!installed;
+  };
   env.plow_controls=()=>{
     let bits=taps | (document.body.classList.contains('touch') ? 8192 : 0);
     taps=0;
@@ -215,7 +225,7 @@ function rollSeed(){seedInput.value=String(1+Math.floor(Math.random()*999999999)
 function describe(){
   const m=modes[form.elements.mode.value];
   document.querySelector('#details').textContent=m.cash+' kr från start · '+m.minutes+' min per dygn';
-  document.querySelector('#planned').textContent='Planerat: '+['fri energi','normal förbrukning','hög förbrukning'][m.rate===0?0:m.rate>1?2:1]+' · max '+m.limit+' monster';
+  document.querySelector('#planned').textContent=['Fri energi','normal förbrukning','hög förbrukning'][m.rate===0?0:m.rate>1?2:1]+' · planerat max '+m.limit+' monster';
 }
 function back(){form.hidden=true;intro.hidden=false;startButton.focus()}
 document.querySelector('#back').onclick=back;
@@ -250,6 +260,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=3CB273118655591B');</script>
+load('plowit.wasm?v=73B62B91259E61E9');</script>
 </html>
 
