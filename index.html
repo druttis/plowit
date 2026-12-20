@@ -90,7 +90,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <button id="new" disabled>Loading world…</button>
 <button id="resume" class="minor" disabled>Continue</button>
 <button id="options" class="minor">Monster collection and settings</button>
-<p class="keys guide">G Help · WASD Drive · F Blower · Q Switch sides · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>M Mute radio · N Next track · 1 Player photo · 2 Dinken photo</p>
+<p class="keys guide">G Help · WASD Drive · Automatic snow blower · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>M Mute radio · N Next track · 1 Player photo · 2 Dinken photo</p>
 <p class="mobile guide">Steer on the left. Drive forward or reverse on the right. Touch and hold the game view, then drag to rotate the camera.</p>
 </div>
 <div id="album" hidden>
@@ -134,7 +134,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
   </div>
   <div class="mobile drive"><button data-hold="4" aria-label="Left">◀</button><button data-hold="8" aria-label="Right">▶</button></div>
   <div class="mobile drive gas"><button data-hold="1" aria-label="Forward">▲</button><button data-hold="2" aria-label="Reverse">▼</button></div>
-  <div class="mobile tools"><button data-tap="256">Blower</button><button data-tap="64">Side</button><button data-tap="128">Use</button><button data-tap="32768">Help</button><button hidden data-tap="16384">Heat</button></div>
+  <div class="mobile tools"><button data-tap="128">Use</button><button data-tap="32768">Help</button><button hidden data-tap="16384">Heat</button></div>
   <div class="mobile extras"><button data-tap="16">Home/Exit</button><button data-tap="512">Radio</button><button data-tap="1024">Next</button><button data-tap="65536">Target</button><button data-tap="32">Retry</button></div>
 <button hidden id="readSign">Read sign</button></nav>
 <dialog><img alt="Photo preview"><a>Save PNG</a> <button>Close</button></dialog>
@@ -301,7 +301,7 @@ function newSlot(){
   return id;
 }
 function saveTitle(b){
-  if(b.length<10+b[8]||!['PLOWIT01','PLOWIT02','PLOWIT03'].includes(new TextDecoder().decode(b.subarray(0,8))))throw Error();
+  if(b.length<10+b[8]||new TextDecoder().decode(b.subarray(0,8))!=='PLOWIT04')throw Error();
   return new TextDecoder().decode(b.subarray(9,9+b[8]));
 }
 function enterWorld(){
@@ -444,6 +444,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.target.closest('button')&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=EE1F341572D91ACF');</script>
+load('plowit.wasm?v=60F3F11BDC067E3C');</script>
 </html>
 
