@@ -44,7 +44,10 @@ dialog::backdrop{background:#060d20d9}
 #signInfo code{display:block;font-size:14px;color:#75edcf;margin:16px auto}
 #signInfo button{padding:14px 28px}
 dialog img{display:block;max-width:88vw;max-height:68dvh;margin:0 auto 12px;border-radius:8px}
-body.garage nav div:not(.photos){display:none}
+body.garage nav div:not(.photos):not(.drive):not(.tools),body.garage .tools button:not([data-tap="128"]),body.bench nav div:not(.photos){display:none}
+body.garage .tools{bottom:var(--bottom);left:50%;transform:translateX(-50%)}
+.touch .tools{max-width:95vw;flex-wrap:wrap}
+body.garage .photos{max-width:48vw}
 body.garage .photos{top:8px;left:8px}
 body.garage .photos .keys{display:none}
 body.garage .photos button{font-size:12px;padding:5px}
@@ -87,7 +90,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <button id="new" disabled>Laddar världen…</button>
 <button id="resume" class="minor" disabled>Fortsätt spela</button>
 <button id="options" class="minor">Monstersamling och inställningar</button>
-<p class="keys guide">G hjälp · WASD kör · F snöslunga · Q byt sida · Mellanslag hoppa · E hem<br>Håll höger musknapp och dra för att rotera kameran.<br>M ljud · N nästa låt · 1 spelarfoto · 2 barnfoto</p>
+<p class="keys guide">G hjälp · WASD kör · F snöslunga · Q byt sida · Mellanslag använd · Tab mål · E hem<br>Håll höger musknapp och dra för att rotera kameran.<br>M ljud · N nästa låt · 1 spelarfoto · 2 barnfoto</p>
 <p class="mobile guide">Styr till vänster och gasa eller backa till höger. Håll på spelvyn och dra för att rotera kameran.</p>
 </div>
 <div id="album" hidden>
@@ -131,8 +134,8 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
   </div>
   <div class="mobile drive"><button data-hold="4" aria-label="Vänster">◀</button><button data-hold="8" aria-label="Höger">▶</button></div>
   <div class="mobile drive gas"><button data-hold="1" aria-label="Framåt">▲</button><button data-hold="2" aria-label="Backa">▼</button></div>
-  <div class="mobile tools"><button data-tap="256">Slunga</button><button data-tap="64">Byt sida</button><button data-tap="128">Hopp</button><button data-tap="32768">Hjälp</button><button hidden data-tap="16384">Värme</button></div>
-  <div class="mobile extras"><button data-tap="16">Hem/ut</button><button data-tap="512">Ljud</button><button data-tap="1024">Nästa</button><button data-tap="32">Igen</button></div>
+  <div class="mobile tools"><button data-tap="256">Slunga</button><button data-tap="64">Byt sida</button><button data-tap="128">Använd</button><button data-tap="32768">Hjälp</button><button hidden data-tap="16384">Värme</button></div>
+  <div class="mobile extras"><button data-tap="16">Hem/ut</button><button data-tap="512">Ljud</button><button data-tap="1024">Nästa</button><button data-tap="65536">Mål</button><button data-tap="32">Igen</button></div>
 <button hidden id="readSign">Läs skylt</button></nav>
 <dialog><img alt="Förhandsvisning av foto"><a>Spara PNG</a> <button>Stäng</button></dialog>
 <dialog id="signInfo" aria-labelledby="signName">
@@ -187,12 +190,22 @@ readSign.onclick=()=>{
   clearTimeout(linkDelay);
   if(entry.url)linkDelay=setTimeout(()=>{
     if(signInfo.open&&signs[nearbySign]===entry&&navigator.onLine){
-      visitSign.href=entry.url;visitSign.style.visibility="visible";
+      visitSign.href=entry.url;visitSign.style.visibility="visible";visitSign.textContent='Öppna i ny flik · Mellanslag';
     }
   },700);
 };
 document.querySelector('#leaveSign').onclick=()=>signInfo.close();
 signInfo.onclose=()=>{clearTimeout(linkDelay);reset();visitSign.removeAttribute('href');visitSign.hidden=true;surface.focus()};
+window.addEventListener('keydown',e=>{
+ if(!chosen||controls.hidden||preview.open)return;
+ if(e.code==='Tab'&&!signInfo.open)e.preventDefault();
+ if(e.code!=='Space'||(!nearbySign&&!signInfo.open))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.repeat)return;
+ if(!signInfo.open){readSign.click();return}
+ if(!signs[nearbySign]?.url){signInfo.close();return}
+ if(visitSign.hasAttribute('href')&&navigator.onLine){visitSign.click();signInfo.close()}
+},true);
 const held=new Map();
 let taps=0;
 const surface=document.querySelector('canvas');
@@ -248,6 +261,7 @@ controls.onpointerdown=e=>{
 controls.onpointerup=controls.onpointercancel=controls.onlostpointercapture=release;
 controls.onclick=e=>{
   const b=e.target.closest('[data-tap]');
+  if(b?.dataset.tap==='128'&&nearbySign){readSign.click();return;}
   if(b)taps|=Number(b.dataset.tap);
   document.querySelector('canvas').focus();
 };
@@ -287,7 +301,7 @@ function newSlot(){
   return id;
 }
 function saveTitle(b){
-  if(b.length<10+b[8]||!['PLOWIT01','PLOWIT02'].includes(new TextDecoder().decode(b.subarray(0,8))))throw Error();
+  if(b.length<10+b[8]||!['PLOWIT01','PLOWIT02','PLOWIT03'].includes(new TextDecoder().decode(b.subarray(0,8))))throw Error();
   return new TextDecoder().decode(b.subarray(9,9+b[8]));
 }
 function enterWorld(){
@@ -367,7 +381,7 @@ miniquad_add_plugin({register_plugin({env}){
   };
   env.plow_garage=(inside,installed)=>{
     reset();
-    document.body.classList.toggle('garage',!!inside);
+    document.body.classList.toggle('garage',!!inside);document.body.classList.toggle('bench',inside===2);
     document.querySelector('[data-tap="16384"]').hidden=!installed;
   };
   env.plow_controls=()=>{
@@ -430,6 +444,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.target.closest('button')&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=B99F6ACCC0FEE658');</script>
+load('plowit.wasm?v=83DCB2631E331DC3');</script>
 </html>
 
