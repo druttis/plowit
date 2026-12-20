@@ -25,7 +25,7 @@ nav div{position:absolute;display:flex;gap:6px;pointer-events:auto}
 nav button,dialog a,dialog button{margin:0;padding:9px 13px;border:1px solid #c5faff55;background:#112444de;color:#eefaff;border-radius:20px;font:bold 14px system-ui;text-decoration:none}
 body.touch main .mobile{justify-content:center}
 nav button:active,nav .held,dialog a{background:#75edcf;color:#101b36}
-.photos{left:var(--edge);top:max(12vh,env(safe-area-inset-top))}
+.homeControl{left:var(--edge);top:max(12vh,env(safe-area-inset-top))}
 .mobile,.touch .keys{display:none}
 .touch .mobile{display:flex}
 .touch nav button{min-width:44px;min-height:44px;padding:6px 10px}
@@ -34,9 +34,8 @@ nav button:active,nav .held,dialog a{background:#75edcf;color:#101b36}
 .gas{left:auto;right:var(--edge);flex-direction:column}
 .tools{left:var(--edge);bottom:calc(var(--bottom) + clamp(54px,9vw,76px) + 8px)}
 .extras{right:var(--edge);top:18vh}
-.touch .photos,.extras{top:max(106px,14vh)}
+.extras{top:max(106px,14vh)}
 @media(orientation:portrait){
- .touch .photos{top:max(106px,env(safe-area-inset-top))}
  .extras{top:calc(max(106px,env(safe-area-inset-top)) + 52px);left:var(--edge);right:auto}
 }
 @media(max-height:500px){main p{margin:4px}main button{margin:8px auto}h1{font-size:44px}}
@@ -48,14 +47,13 @@ dialog::backdrop{background:#060d20d9}
 #signInfo a{display:block;margin:16px auto 0;padding:14px}
 #signInfo code{display:block;font-size:14px;color:#75edcf;margin:16px auto}
 #signInfo button{padding:14px 28px}
-dialog img{display:block;max-width:88vw;max-height:68dvh;margin:0 auto 12px;border-radius:8px}
-body.garage nav div:not(.photos):not(.drive):not(.tools),body.garage .tools button:not([data-tap="128"]),body.bench nav div:not(.photos){display:none}
+body.garage nav div:not(.homeControl):not(.drive):not(.tools),body.garage .tools button:not([data-tap="128"]),body.bench nav div:not(.homeControl){display:none}
 body.garage .tools{bottom:var(--bottom);left:50%;transform:translateX(-50%)}
 .touch .tools{max-width:95vw;flex-wrap:wrap}
-body.garage .photos{max-width:48vw}
-body.garage .photos{top:8px;left:8px}
-body.garage .photos .keys{display:none}
-body.garage .photos button{font-size:12px;padding:5px}
+body.garage .homeControl{max-width:48vw}
+body.garage .homeControl{top:8px;left:8px}
+body.garage .homeControl .keys{display:none}
+body.garage .homeControl button{font-size:12px;padding:5px}
 @media(max-width:540px){.touch .tools{gap:3px}.touch .tools button{padding:4px 6px;font-size:12px}}
 </style>
 <canvas id="glcanvas" tabindex="0"></canvas>
@@ -95,7 +93,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <button id="new" disabled>Loading world…</button>
 <button id="resume" class="minor" disabled>Continue</button>
 <button id="options" class="minor">Monster collection and settings</button>
-<p class="keys guide">G Help · WASD Drive · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>M Mute radio · N Next track · 1 Player photo · 2 Dinken photo</p>
+<p class="keys guide">G Help · WASD Drive · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>M Mute radio · N Next track</p>
 <p class="mobile guide">Steer on the left. Drive forward or reverse on the right. Touch and hold the game view, then drag to rotate the camera.</p>
 </div>
 <div id="album" hidden>
@@ -132,9 +130,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <button type="button" id="back">Back</button>
 </form>
 </section></main><nav hidden aria-label="Game controls">
-  <div class="photos">
-    <button data-tap="2048">Photo · Player<span class="keys"> 1</span></button>
-    <button data-tap="4096">Photo · Dinken<span class="keys"> 2</span></button>
+  <div class="homeControl">
     <button class="keys" data-tap="16">Home · E</button>
   </div>
   <div class="mobile drive"><button data-hold="4" aria-label="Left">◀</button><button data-hold="8" aria-label="Right">▶</button></div>
@@ -142,7 +138,6 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
   <div class="mobile tools"><button data-tap="128">Use</button><button data-tap="32768">Help</button><button hidden data-tap="16384">Heat</button></div>
   <div class="mobile extras"><button data-tap="16">Home/Exit</button><button data-tap="512">Radio</button><button data-tap="1024">Next</button><button data-tap="65536">Target</button><button data-tap="32">Retry</button></div>
 <button hidden id="readSign">Read sign</button></nav>
-<dialog><img alt="Photo preview"><a>Save PNG</a> <button>Close</button></dialog>
 <dialog id="signInfo" aria-labelledby="signName">
 <h2 id="signName"></h2>
 <p id="signText"></p>
@@ -154,9 +149,6 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <script>
 const startButton=document.querySelector('button');
 const controls=document.querySelector('nav');
-const preview=document.querySelector('dialog');
-const photo=preview.querySelector('img');
-const save=preview.querySelector('a');
 const useTouch=()=>document.body.classList.add('touch');
 if(navigator.maxTouchPoints || matchMedia('(pointer:coarse)').matches)useTouch();
 window.addEventListener('touchstart',useTouch,{once:true,passive:true});
@@ -182,7 +174,7 @@ function signStatus(id){
 }
 readSign.onclick=()=>{
   const entry=signs[nearbySign];
-  if(!entry||held.size||orbit||signInfo.open||preview.open)return;
+  if(!entry||held.size||orbit||signInfo.open)return;
   reset();
   document.querySelector('#signName').textContent=entry.kind+' · '+entry.sender;
   document.querySelector('#signText').textContent=entry.text;
@@ -202,7 +194,7 @@ readSign.onclick=()=>{
 document.querySelector('#leaveSign').onclick=()=>signInfo.close();
 signInfo.onclose=()=>{clearTimeout(linkDelay);reset();visitSign.removeAttribute('href');visitSign.hidden=true;surface.focus()};
 window.addEventListener('keydown',e=>{
- if(!chosen||controls.hidden||preview.open)return;
+ if(!chosen||controls.hidden)return;
  if(e.code==='Tab'&&!signInfo.open)e.preventDefault();
  if(e.code!=='Space'||(!nearbySign&&!signInfo.open))return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -268,12 +260,6 @@ controls.onclick=e=>{
   const b=e.target.closest('[data-tap]');
   if(b?.dataset.tap==='128'&&nearbySign){readSign.click();return;}
   if(b)taps|=Number(b.dataset.tap);
-  document.querySelector('canvas').focus();
-};
-preview.querySelector('button').onclick=()=>preview.close();
-preview.onclose=()=>{
-  URL.revokeObjectURL(photo.src);
-  photo.removeAttribute('src');
   document.querySelector('canvas').focus();
 };
 const library=document.querySelector('#library'), resumeButton=document.querySelector('#resume');
@@ -395,16 +381,6 @@ miniquad_add_plugin({register_plugin({env}){
     held.forEach(b=>bits|=Number(b.dataset.hold));
     return bits;
   };
-  env.plow_capture=child=>{
-    reset();
-    document.querySelector('canvas').toBlob(blob=>{
-      if(!blob)return;
-      if(photo.src)URL.revokeObjectURL(photo.src);
-      save.href=photo.src=URL.createObjectURL(blob);
-      save.download='plowit-'+(child?'dinken':'player')+'-'+Date.now()+'.png';
-      if(!preview.open)preview.showModal();
-    },'image/png');
-  };
 }});
 const intro=document.querySelector('#intro'), form=document.querySelector('form');
 const seedInput=document.querySelector('#seed');
@@ -449,6 +425,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.target.closest('button')&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=D61D7243E5E5FAFA');</script>
+load('plowit.wasm?v=A8F0C2654C6B7FE2');</script>
 </html>
 
