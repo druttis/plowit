@@ -225,7 +225,7 @@ function rollSeed(){seedInput.value=String(1+Math.floor(Math.random()*999999999)
 function describe(){
   const m=modes[form.elements.mode.value];
   document.querySelector('#details').textContent=m.cash+' kr från start · '+m.minutes+' min per dygn';
-  document.querySelector('#planned').textContent=['Fri energi','normal förbrukning','hög förbrukning'][m.rate===0?0:m.rate>1?2:1]+' · planerat max '+m.limit+' monster';
+  document.querySelector('#planned').textContent=['Fri energi · ingen förlust','Kris under 25 % · 90 s att rädda staden','Tre monster från start · kris under 32 % i 45 s'][form.elements.mode.value]+' · max '+m.limit+' monster';
 }
 function back(){form.hidden=true;intro.hidden=false;startButton.focus()}
 document.querySelector('#back').onclick=back;
@@ -260,6 +260,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=71BD2E889A791F10');</script>
+load('plowit.wasm?v=CE95B1FA42BC0414');</script>
 </html>
 
