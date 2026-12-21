@@ -75,25 +75,16 @@ main button:hover{filter:brightness(1.1)}
 main :focus-visible{outline:3px solid #ffce75;outline-offset:3px}
 main button:disabled{opacity:.65}
 main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
-.choices,.row{display:flex;gap:8px}
-.choices label{flex:1;cursor:pointer}
-.choices input{position:absolute;opacity:0;width:1px;height:1px}
-.choices span,.minor,input{display:block;color:white;background:#203956;border:1px solid #6688a6;border-radius:13px;text-align:center;padding:12px 4px;font:bold 16px system-ui}
-.choices input:checked+span{background:#75edcf;color:#10233a;border-color:#75edcf}
-.choices input:focus-visible+span{outline:3px solid #ffce75;outline-offset:2px}
-.fields{font-size:14px;font-weight:bold}
-.fields input{width:100%;min-width:0;margin:6px 0 13px;text-align:left;font-weight:400;padding:10px 12px}
+.row{display:flex;gap:8px}
+.minor{display:block;color:white;background:#203956;border:1px solid #6688a6;border-radius:13px;text-align:center;padding:12px 4px;font:bold 16px system-ui}
 .row button{width:auto;margin:6px 0 13px;padding:9px 16px}
-#details{color:#ffdc91;font-weight:bold;margin:13px 0 0}
-#planned{font-size:13px;margin:5px 0 16px}
-#back{color:#bae0fd;background:none;margin:0;padding:8px;font-size:15px}
 [hidden]{display:none!important}
-@media(max-aspect-ratio:118/100){main{padding:18px;align-items:flex-end;background:linear-gradient(transparent,#07172b80)}.panel{margin:auto auto 0}main:has(form:not([hidden])) .panel{margin:auto}}
-@media(max-height:560px){.panel{padding:15px}main{padding:10px;justify-content:flex-end}.panel{margin:0 0 auto auto;width:min(100%,490px)}h2{font-size:22px;margin-bottom:8px}main p{margin:6px 0}.fields{display:flex;gap:12px}.fields>label{min-width:0;flex:1}.fields>label:last-child{flex:1.4}.row button{padding:7px}.fields input{padding:8px}#planned{margin:3px 0 6px}}
+@media(max-aspect-ratio:118/100){main{padding:18px;align-items:flex-end;background:linear-gradient(transparent,#07172b80)}.panel{margin:auto auto 0}}
+@media(max-height:560px){.panel{padding:15px}main{padding:10px;justify-content:flex-end}.panel{margin:0 0 auto auto;width:min(100%,490px)}h2{font-size:22px;margin-bottom:8px}main p{margin:6px 0}}
 </style>
 <main><section class="panel">
 <div id="intro">
-<div class="kicker">SNOWFALL &nbsp; / &nbsp; RC</div>
+<div class="kicker">WINTERBELL &nbsp; / &nbsp; RC</div>
 <h1>PLOWIT</h1>
 <p>Clear your neighbors’ driveways and keep traffic moving on a tiny winter planet.</p>
 <button id="new" disabled>Loading world…</button>
@@ -121,21 +112,6 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <button id="importSave" class="minor">Import save</button>
 <button id="closeLibrary">Back</button>
 </div>
-<form hidden>
-<h2>New world</h2>
-<div class="choices" role="radiogroup" aria-label="Game mode">
-<label><input type="radio" name="mode" value="0"><span>Cozy</span></label>
-<label><input type="radio" name="mode" value="1" checked><span>Survival</span></label>
-<label><input type="radio" name="mode" value="2"><span>Chaos</span></label>
-</div>
-<div aria-live="polite"><p id="details"></p><p id="planned"></p></div>
-<div class="fields">
-<label>World name<input id="world" placeholder="Snowfall" maxlength="20" autocomplete="off"></label>
-<label>Map seed<div class="row"><input id="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" required title="Enter 1–9 digits"><button id="random" type="button" class="minor">Randomize</button></div></label>
-</div>
-<button type="submit">Start game</button>
-<button type="button" id="back">Back</button>
-</form>
 </section></main><nav hidden aria-label="Game controls">
   <div class="homeControl">
     <button class="keys" data-tap="16">Home · E</button>
@@ -348,7 +324,9 @@ function newSlot(){
 }
 function saveTitle(b){
   if(b.length<10+b[8]||new TextDecoder().decode(b.subarray(0,8))!=='PLOWIT04')throw Error();
-  return new TextDecoder().decode(b.subarray(9,9+b[8]));
+  const title=new TextDecoder().decode(b.subarray(9,9+b[8]));
+  const legacy=title.match(/ · Day (\d+) · [^·]+$/);
+  return legacy?'Day '+legacy[1]+' · Saved game':title;
 }
 function enterWorld(){
   document.querySelector('main').remove();
@@ -421,13 +399,13 @@ miniquad_add_plugin({register_plugin({env}){
   };
   env.plow_loaded=ok=>{
     pendingSave=null;
-    if(ok){chosen={};enterWorld()}else notice.textContent='Damaged or incompatible save file.';
+    if(ok){chosen=true;enterWorld()}else notice.textContent='Damaged or incompatible save file.';
   };
-  env.plow_mode=(id,cash,minutes,rate,limit)=>{
-    modes[id]={cash,minutes,rate,limit};
-    if(id===2){startButton.textContent='New game';startButton.disabled=false;resumeButton.disabled=false;concertButton.disabled=false}
+  env.plow_menu_ready=()=>{
+    startButton.textContent='New game';
+    startButton.disabled=resumeButton.disabled=concertButton.disabled=false;
   };
-  env.plow_world=key=>!chosen?-1:key===-1?chosen.mode:key===-2?chosen.seed:chosen.name[key]||0;
+  env.plow_new_game=()=>Number(chosen);
   env.plow_drag=axis=>{
     if(axis===2)return (orbit && performance.now()>=orbit.ready) || drag[0] || drag[1] ? 1 : 0;
     const value=drag[axis];
@@ -446,30 +424,11 @@ miniquad_add_plugin({register_plugin({env}){
     return bits;
   };
 }});
-const intro=document.querySelector('#intro'), form=document.querySelector('form');
-const seedInput=document.querySelector('#seed');
-const modes=[];
-let chosen=null;
-function rollSeed(){seedInput.value=String(1+Math.floor(Math.random()*999999999))}
-function describe(){
-  const m=modes[form.elements.mode.value];
-  document.querySelector('#details').textContent=m.cash+' kr to start · '+m.minutes+' min per day';
-  document.querySelector('#planned').textContent=['Unlimited energy · No game over','Crisis below 25% · 90 s to save the town','Start with three monsters · 45 s to recover below 32%'][form.elements.mode.value]+' · Up to '+m.limit+(m.limit===1?' monster':' monsters');
-}
-function back(){form.hidden=true;intro.hidden=false;startButton.focus()}
-document.querySelector('#back').onclick=back;
-document.querySelector('#random').onclick=rollSeed;
-form.onchange=describe;
+const intro=document.querySelector('#intro');
+let chosen=false;
+function back(){intro.hidden=false;startButton.focus()}
 startButton.onclick=()=>{
-  intro.hidden=true;
-  form.hidden=false;
-  if(!seedInput.value)rollSeed();
-  describe();
-  form.querySelector(':checked').focus();
-};
-form.onsubmit=e=>{
-  e.preventDefault();
-  chosen={mode:Number(form.elements.mode.value),seed:Number(seedInput.value),name:Array.from(document.querySelector('#world').value,c=>c.codePointAt(0))};
+  chosen=true;
   enterWorld();
 };
 window.addEventListener('keydown',e=>{
@@ -479,19 +438,9 @@ window.addEventListener('keydown',e=>{
   }
   if(!album.hidden){if(e.key==='Escape')document.querySelector('#albumBack').click();return;}
   if(!library.hidden){if(e.key==='Escape')document.querySelector('#closeLibrary').click();return;}
-  if(e.key==='Escape'&&!form.hidden)back();
-  if(!form.hidden && e.target.type==='radio'){
-    if(e.key==='Enter'){e.preventDefault();form.requestSubmit()}
-    if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
-      e.preventDefault();
-      const direction=['ArrowRight','ArrowDown'].includes(e.key)?1:2;
-      const next=form.elements.mode[(Number(e.target.value)+direction)%3];
-      next.checked=true;next.focus();describe();
-    }
-  }
-  if(e.key==='Enter'&&!e.target.closest('button')&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
+  if(e.key==='Enter'&&!e.target.closest('button')&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=5D52FB3337E8D1B1');</script>
+load('plowit.wasm?v=F3EA696F831E369A');</script>
 </html>
 
