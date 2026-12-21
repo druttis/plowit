@@ -20,6 +20,12 @@ body{overflow:hidden;overscroll-behavior:none}
 canvas,nav{touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{-webkit-touch-callout:none}
 canvas.dragging{cursor:grabbing}
+#fullscreen{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));margin:0;padding:9px;width:44px;height:44px;background:#112444d9;border:1px solid #c5faff55;border-radius:16px;color:#b9faed;touch-action:manipulation}
+#fullscreen:active{color:#ffda75}
+#fullscreen svg{display:block;width:100%;height:100%;pointer-events:none}
+#fullscreen[aria-pressed=true] .expand,#fullscreen[aria-pressed=false] .shrink{display:none}
+.touch #fullscreen{bottom:auto;top:44%}
+@media(max-height:500px){.touch #fullscreen{right:calc(max(12px,env(safe-area-inset-right)) + 84px);top:auto;bottom:max(12px,env(safe-area-inset-bottom))}}
 nav{position:fixed;inset:0;pointer-events:none;--edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--bottom:max(12px,env(safe-area-inset-bottom))}
 nav div{position:absolute;display:flex;gap:6px;pointer-events:auto}
 nav button,dialog a,dialog button{margin:0;padding:9px 13px;border:1px solid #c5faff55;background:#112444de;color:#eefaff;border-radius:20px;font:bold 14px system-ui;text-decoration:none}
@@ -93,7 +99,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <button id="new" disabled>Loading world…</button>
 <button id="resume" class="minor" disabled>Continue</button>
 <button id="options" class="minor">Monster collection and settings</button>
-<p class="keys guide">G Help · WASD Drive · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>M Mute radio · N Next track</p>
+<p class="keys guide">G Help · WASD Drive · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>F11 Fullscreen · M Mute radio · N Next track</p>
 <p class="mobile guide">Steer on the left. Drive forward or reverse on the right. Touch and hold the game view, then drag to rotate the camera.</p>
 </div>
 <div id="album" hidden>
@@ -138,6 +144,11 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
   <div class="mobile tools"><button data-tap="128">Use</button><button data-tap="32768">Help</button><button hidden data-tap="16384">Heat</button></div>
   <div class="mobile extras"><button data-tap="16">Home/Exit</button><button data-tap="512">Radio</button><button data-tap="1024">Next</button><button data-tap="65536">Target</button><button data-tap="32">Retry</button></div>
 <button hidden id="readSign">Read sign</button></nav>
+<button id="fullscreen" type="button" aria-label="Fullscreen" aria-pressed="false" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="expand" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/>
+<path class="shrink" d="M3 9H9V3 M15 3V9H21 M21 15H15V21 M9 21V15H3"/>
+</svg></button>
 <dialog id="signInfo" aria-labelledby="signName">
 <h2 id="signName"></h2>
 <p id="signText"></p>
@@ -206,6 +217,42 @@ window.addEventListener('keydown',e=>{
 const held=new Map();
 let taps=0;
 const surface=document.querySelector('canvas');
+// Fullscreen the document so the menu, canvas and touch controls stay together.
+const fullscreenButton=document.querySelector('#fullscreen');
+const root=document.documentElement;
+const enterFullscreen=root.requestFullscreen || root.webkitRequestFullscreen;
+const leaveFullscreen=document.exitFullscreen || document.webkitExitFullscreen;
+function inFullscreen(){return !!(document.fullscreenElement || document.webkitFullscreenElement)}
+function syncFullscreen(){
+  const active=inFullscreen();
+  fullscreenButton.setAttribute('aria-pressed',String(active));
+  const label=active?'Exit fullscreen':'Fullscreen';
+  fullscreenButton.setAttribute('aria-label',label);
+  fullscreenButton.title=label+' (F11)';
+}
+async function toggleFullscreen(){
+  try{
+    if(inFullscreen())await leaveFullscreen.call(document);
+    else await enterFullscreen.call(root);
+  }catch{
+    fullscreenButton.title='Fullscreen unavailable in this browser';
+  }
+  if(chosen)surface.focus({preventScroll:true});
+}
+fullscreenButton.hidden=!(enterFullscreen && leaveFullscreen &&
+  (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true));
+syncFullscreen();
+for(const event of ['fullscreenchange','webkitfullscreenchange']){
+  document.addEventListener(event,syncFullscreen);
+}
+fullscreenButton.addEventListener('click',toggleFullscreen);
+window.addEventListener('keydown',e=>{
+  if(e.code==='Escape' && inFullscreen()){e.stopImmediatePropagation();return}
+  if(e.code!=='F11'||fullscreenButton.hidden)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(!e.repeat)toggleFullscreen();
+},true);
 let orbit=null;
 const drag=[0,0];
 function endOrbit(e){
@@ -425,6 +472,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.target.closest('button')&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=2B1BE1FD05D4BD84');</script>
+load('plowit.wasm?v=01905291202EEF88');</script>
 </html>
 
