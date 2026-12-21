@@ -98,6 +98,7 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <p>Clear your neighbors’ driveways and keep traffic moving on a tiny winter planet.</p>
 <button id="new" disabled>Loading world…</button>
 <button id="resume" class="minor" disabled>Continue</button>
+<button id="concert" class="minor" disabled>Christmas Concert</button>
 <button id="options" class="minor">Monster collection and settings</button>
 <p class="keys guide">G Help · WASD Drive · Space Use · Tab Target · E Home<br>Right-click and drag to rotate the camera.<br>F11 Fullscreen · M Mute radio · N Next track</p>
 <p class="mobile guide">Steer on the left. Drive forward or reverse on the right. Touch and hold the game view, then drag to rotate the camera.</p>
@@ -160,6 +161,13 @@ main .guide{font-size:13px;color:#b1c8df;margin-bottom:0}
 <script>
 const startButton=document.querySelector('button');
 const controls=document.querySelector('nav');
+const concertButton=document.querySelector('#concert');
+let menuConcert=false;
+concertButton.onclick=()=>{
+  menuConcert=true;
+  document.querySelector('main').hidden=true;
+  surface.focus();
+};
 const useTouch=()=>document.body.classList.add('touch');
 if(navigator.maxTouchPoints || matchMedia('(pointer:coarse)').matches)useTouch();
 window.addEventListener('touchstart',useTouch,{once:true,passive:true});
@@ -384,7 +392,16 @@ fileInput.onchange=async()=>{
   }catch{notice.textContent='Could not read the save file.'}
 };
 miniquad_add_plugin({register_plugin({env}){
-  env.plow_intro=active=>{reset();controls.hidden=!!active;};
+  env.plow_concert=()=>Number(menuConcert);
+  env.plow_intro=active=>{
+    reset();
+    controls.hidden=!!active || menuConcert;
+    if(menuConcert && !active){
+      menuConcert=false;
+      document.querySelector('main').hidden=false;
+      concertButton.focus({preventScroll:true});
+    }
+  };
   env.plow_sign=signStatus;
   env.plow_profile=profile;
   env.plow_new_id=newSlot;
@@ -408,7 +425,7 @@ miniquad_add_plugin({register_plugin({env}){
   };
   env.plow_mode=(id,cash,minutes,rate,limit)=>{
     modes[id]={cash,minutes,rate,limit};
-    if(id===2){startButton.textContent='New game';startButton.disabled=false;resumeButton.disabled=false}
+    if(id===2){startButton.textContent='New game';startButton.disabled=false;resumeButton.disabled=false;concertButton.disabled=false}
   };
   env.plow_world=key=>!chosen?-1:key===-1?chosen.mode:key===-2?chosen.seed:chosen.name[key]||0;
   env.plow_drag=axis=>{
@@ -456,7 +473,10 @@ form.onsubmit=e=>{
   enterWorld();
 };
 window.addEventListener('keydown',e=>{
-  if(chosen)return;
+  if(chosen||menuConcert)return;
+  if(e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!intro.hidden&&!concertButton.disabled){
+    e.preventDefault();concertButton.click();return;
+  }
   if(!album.hidden){if(e.key==='Escape')document.querySelector('#albumBack').click();return;}
   if(!library.hidden){if(e.key==='Escape')document.querySelector('#closeLibrary').click();return;}
   if(e.key==='Escape'&&!form.hidden)back();
@@ -472,6 +492,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.target.closest('button')&&form.hidden&&!startButton.disabled){e.preventDefault();startButton.click()}
   e.stopImmediatePropagation();
 },true);
-load('plowit.wasm?v=01905291202EEF88');</script>
+load('plowit.wasm?v=4508E4183BF65CEA');</script>
 </html>
 
